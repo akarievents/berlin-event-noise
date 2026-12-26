@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berlin event noise: distance between open-air sound and homes</title>
+<meta name="description" content="Open dataset and code: how far an open-air sound system has to be from the nearest home to stay within Berlin's event noise limits.">
+<style>
+:root{--ink:#1c1d1f;--soft:#55575b;--line:#c9c9c4;--paper:#f7f7f5;--green:#0a7a45}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,footer{max-width:960px;margin:0 auto;padding:0 20px}
+header{max-width:960px;margin:0 auto;padding:56px 20px 8px}
+h1{font-size:clamp(32px,6vw,60px);line-height:1.05;letter-spacing:-.02em;margin:0 0 20px;max-width:17ch}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin:72px 0 16px}
+p,li{max-width:66ch}
+p{margin:0 0 16px}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.demo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#e3e3df;margin:40px 0 0}
+.demo form{padding:28px;display:grid;gap:18px}
+label{display:grid;gap:6px;font-size:15px}
+select,input[type=range]{font:inherit;width:100%;min-height:44px}
+select{padding:0 10px;border:1px solid #7c7d80;background:#fff;color:inherit;border-radius:0}
+input[type=range]{accent-color:var(--green)}
+.out{background:var(--ink);color:var(--paper);padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.out strong{display:block;font-size:clamp(48px,9vw,84px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.out p{margin:0;color:#c9c9c4;font-size:15px}
+.w{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+caption{text-align:left;padding-bottom:12px;color:var(--soft);font-size:15px}
+th,td{text-align:right;padding:10px 0 10px 16px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{border-bottom:2px solid var(--ink);font-size:15px}
+tbody th{font-weight:500}
+pre{overflow-x:auto;background:var(--ink);color:var(--paper);padding:20px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0 0 16px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px;margin:0}
+dt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;padding-top:2px}
+dd{margin:0}
+footer{margin-top:88px;padding-top:20px;padding-bottom:48px;font-size:15px;color:var(--soft);border-top:1px solid var(--line)}
+@media(max-width:720px){table{min-width:0;font-size:15px}th,td{padding-left:8px;vertical-align:bottom}thead th{font-size:13px;line-height:1.3}.demo{grid-template-columns:1fr}header{padding-top:36px}h2{margin-top:56px}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<h1>How far from homes does open-air sound have to be in Berlin?</h1>
+<p>Berlin's event noise ordinance sets limits at the nearest home, not at the stage. This project turns those limits into distances. You get a table with 2,880 cases, the script that produces it and a small JavaScript module.</p>
+</header>
+<main>
+<section class="demo" aria-label="Try the data">
+<form id="f">
+<label>Area around the venue<select name="area"></select></label>
+<label>Category of the event<select name="category"></select></label>
+<label>Day<select name="day"></select></label>
+<label>Music<select name="hours"><option value="10-18">10 am to 6 pm</option><option value="14-20" selected>2 pm to 8 pm</option><option value="16-22">4 pm to 10 pm</option><option value="18-22">6 pm to 10 pm</option><option value="16-23">4 pm to 11 pm</option><option value="18-24">6 pm to midnight</option></select></label>
+<label><span>Sound level at 10 m: <output id="l">85</output> dB(A)</span><input type="range" name="level" min="70" max="105" step="5" value="85"></label>
+</form>
+<div class="out" aria-live="polite"><p>Minimum distance to the nearest home</p><strong id="d"></strong><p id="e"></p></div>
+</section>
+
+<h2>Typical cases</h2>
+<div class="w"><table>
+<caption>General residential area, working day, music from 2 pm to 8 pm. Distances in metres.</caption>
+<thead><tr><th scope="col">Level at 10 m</th><th scope="col">Not disturbing</th><th scope="col">Slightly disturbing</th><th scope="col">Disturbing</th></tr></thead>
+<tbody id="t"></tbody></table></div>
+<p style="margin-top:16px">The three categories come from sections 9 to 11 of the ordinance. The authority decides which one applies. “Slightly disturbing” and “disturbing” events need a permit.</p>
+
+<h2>Use the data</h2>
+<p><a href="berlin_event_noise_distances.csv" download>Download the table (CSV)</a>, or read it directly:</p>
+<pre>import pandas as pd
+t = pd.read_csv("berlin_event_noise_distances.csv")
+t[(t.area == "general residential") &amp; (t.level_dBA_at_10m == 85)]</pre>
+<p>For your own numbers, use the module. It returns the same values as the table, <code>test.mjs</code> checks every row.</p>
+<pre>import { allowedLevel, minDistance } from "./distance.js";
+
+const a = allowedLevel({ area: "mixed use", day: "Sunday or holiday", start: 15, end: 21 });
+minDistance(92, 10, a.level); // metres, for 92 dB(A) measured at 10 m</pre>
+<dl>
+<dt>area</dt><dd>type of area as in the ordinance, for example mixed use</dd>
+<dt>category</dt><dd>not disturbing, slightly disturbing or disturbing</dd>
+<dt>day, start_hour, end_hour</dt><dd>day and hours with music</dd>
+<dt>level_dBA_at_10m</dt><dd>average level of the sound system, measured at 10 m</dd>
+<dt>music_penalty_dB</dt><dd>3 or 6 dB, because recognisable music counts as more annoying</dd>
+<dt>max_level_at_home_dBA</dt><dd>highest average level allowed in front of the window</dd>
+<dt>deciding_period</dt><dd>whether the day or the night limit decides</dd>
+<dt>min_distance_m</dt><dd>result in metres</dd>
+</dl>
+
+<h2>How it is calculated</h2>
+<ol>
+<li>Sound spreads freely from a point source: minus 6 dB each time the distance doubles.</li>
+<li>By day (6 am to 10 pm) the level is averaged over 16 hours. Music gets a penalty of 3 or 6 dB, sensitive hours get 6 dB more.</li>
+<li>After 10 pm the loudest full hour counts.</li>
+<li>The stricter of the two results gives the distance.</li>
+</ol>
+
+<h2>What it does not cover</h2>
+<p>The formula knows no wind, no walls, no reflections and no ground. Beyond about 500 m the weather matters more than the distance. Short peaks and low-frequency noise have their own rules and are not included. The table helps you rule out a site early. It does not replace a forecast by an acoustician, and it is not legal advice.</p>
+
+<h2>With a map</h2>
+<p>The table needs a distance. The <a href="https://akari-events.de/en/laerm-abstand-berechnen/">Berlin event noise calculator</a> finds it for you: enter an address and it looks up the nearest residential building in the city's open geodata.</p>
+
+<h2>Sources and citation</h2>
+<ul>
+<li><a href="https://gesetze.berlin.de/perma?a=FVeranstGerImSchV_BE">Event noise ordinance (VeranstLärmVO)</a>, version in force on 26 December 2026</li>
+<li>TA Lärm of 26 August 1998, last amended on 1 June 2017</li>
+<li>Cite the dataset as <a href="https://doi.org/10.5281/zenodo.25664274">doi.org/10.5281/zenodo.25664274</a></li>
+</ul>
+</main>
+<footer>
+<p>Made by Akari Events, Berlin. Data: CC BY 4.0. Code: MIT. <a href="https://akari-events.de/impressum/">Imprint</a>, <a href="https://akari-events.de/datenschutzerklaerung/">Privacy</a></p>
+</footer>
+<script type="module">
+import { LIMITS, CATEGORIES, SENSITIVE_HOURS, allowedLevel, minDistance } from './distance.js';
+const f = document.querySelector('#f'), name = s => s[0].toUpperCase() + s.slice(1);
+const fill = (select, list, chosen) => list.forEach((text, i) => select.add(new Option(name(text), select.name === 'category' ? i : text, false, text === chosen)));
+fill(f.area, Object.keys(LIMITS), 'general residential');
+fill(f.category, CATEGORIES);
+fill(f.day, Object.keys(SENSITIVE_HOURS));
+const metres = m => m < 10 ? m.toFixed(1) : Math.round(m).toLocaleString('en');
+const result = (category, level) => {
+  const [start, end] = f.hours.value.split('-').map(Number);
+  const a = allowedLevel({ area: f.area.value, category, day: f.day.value, start, end });
+  return { ...a, distance: minDistance(level, 10, a.level) };
+};
+function show() {
+  const r = result(+f.category.value, +f.level.value);
+  document.querySelector('#l').value = f.level.value;
+  document.querySelector('#d').textContent = metres(r.distance) + ' m';
+  document.querySelector('#e').textContent = `At the home, ${r.level.toFixed(1)} dB(A) on average are allowed. The ${r.period} limit decides. Music penalty: 3 dB.`;
+}
+f.addEventListener('input', show);
+for (const level of [70, 75, 80, 85, 90, 95, 100]) {
+  const tr = document.querySelector('#t').insertRow();
+  const th = document.createElement('th'); th.scope = 'row'; th.textContent = level + ' dB(A)'; tr.append(th);
+  for (const category of [0, 1, 2]) {
+    const a = allowedLevel({ area: 'general residential', category, start: 14, end: 20 });
+    tr.insertCell().textContent = metres(minDistance(level, 10, a.level));
+  }
+}
+show();
+</script>
+</body>
+</html>

@@ -63,6 +63,7 @@ input[type=range] { padding: 0; min-height: 34px; border: 0; background: none; a
 #reach text { font-size: 13px; font-weight: 650; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 #reach .distance { font-size: 15px; }
 #stage { cursor: grab; touch-action: none; }
+#stage:not([transform]) { visibility: hidden; } /* until the data is there */
 #stage circle { fill: var(--ink); stroke: #fff; stroke-width: 3; }
 #stage path { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 #stage:focus-visible { outline: none; }
@@ -74,6 +75,10 @@ input[type=range] { padding: 0; min-height: 34px; border: 0; background: none; a
 /* result */
 #result { background: var(--ink); color: #fff; padding: 24px 28px; }
 #result p:empty { display: none; }
+/* keep the space while the data is loading, so nothing jumps */
+#result:has(#headline:empty) { min-height: 224px; }
+#zones:has(tbody:empty) { min-height: 470px; }
+#compare ul:empty { min-height: 200px; }
 #headline { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
 #result p:last-child { margin: 0; color: #cfcfca; }
 
@@ -114,6 +119,7 @@ li + li { margin-top: 8px; }
 	#language { top: 22px; right: 18px; }
 	#picture { height: 62vw; min-height: 320px; }
 	#places, #about { grid-template-columns: minmax(0, 1fr); }
+	#result:has(#headline:empty) { min-height: 320px; }
 	#places { margin-top: 12px; }
 	#places .bars { margin-top: 20px; }
 	#zones, #compare { margin-top: 12px; }

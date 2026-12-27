@@ -57,15 +57,22 @@ function boxAround(rings) {
 	return `BBOX(geom,${Math.min(...xs)},${Math.min(...ys)},${Math.max(...xs)},${Math.max(...ys)})`;
 }
 
-/** All homes around a place, each with its polygon, storeys, type of area and share of the block's residents. */
-export async function loadHomes([x, y]) {
+/** The former airport is on the city's list of parks, too, but nobody can just hold an event there. */
+const TEMPELHOFER_FELD = '19101';
+
+/**
+ * homes: all homes around a place, each with its polygon, storeys, type of area and share of the block's residents.
+ * parks: the public green spaces the stage can get to before the data is loaded again.
+ */
+export async function loadSurroundings([x, y]) {
 	const within = metres => `DWITHIN(geom,POINT(${x.toFixed(1)} ${y.toFixed(1)}),${metres},meters)`,
 	loadBuildings = filter => features('alkis_gebaeude', 'gebaeude', filter, 'gfk,aog,namlag,geom', 9000);
 
-	const [buildings, blockFeatures, plan] = await Promise.all([
+	const [buildings, blockFeatures, plan, greenSpaces] = await Promise.all([
 		loadBuildings(`${within(HOMES_WITHIN)} AND (${HOMES} OR gfk IN (${CARE}))`),
 		features('ua_einwohnerdichte_2025', 'ua_einwohnerdichte_2025', within(BLOCKS_WITHIN), 'ew2025,geom', 1000),
-		features('fnp_ak', 'fnp_ak_vektor', within(BLOCKS_WITHIN), 'nutzungsart,geom', 1000)
+		features('fnp_ak', 'fnp_ak_vektor', within(BLOCKS_WITHIN), 'nutzungsart,geom', 1000),
+		features('gruenanlagen', 'gruenanlagen', within(RELOAD_AFTER + 10), 'kennzeich,namenr,geom', 100)
 	]);
 
 	const homes = buildings.flatMap(toHomes),
@@ -83,7 +90,13 @@ export async function loadHomes([x, y]) {
 
 	const uses = plan.map(entry => ({use: entry.properties.nutzungsart, rings: polygonsOf(entry).flat()}));
 	for (const home of homes) { home.area = areaFromPlan(uses.find(use => isIn(use)(home))?.use); }
-	return homes;
+
+	const parks = greenSpaces.map(park => ({
+		name: park.properties.namenr?.trim(),
+		closed: park.properties.kennzeich === TEMPELHOFER_FELD,
+		rings: polygonsOf(park).flat()
+	}));
+	return {homes, parks};
 }
 
 /** The city map as one picture, for a box in metres. */

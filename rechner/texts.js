@@ -42,6 +42,9 @@ const de = {
 
 	empty: ['Hier stehen keine Wohnhäuser.', 'Das nächste ist mehr als 500 m entfernt. So weit weg entscheidet das Wetter, wie viel ankommt.'],
 	inside: ['Hier steht ein Haus.', 'Zieh die Bühne auf eine freie Fläche.'],
+	closed: ['Auf dem Tempelhofer Feld geht das nicht.', 'Das Gelände verwaltet die Grün Berlin GmbH. Eigene Partys sind dort nicht möglich, nur Veranstaltungen, die sie vorher genehmigt hat. Such dir einen anderen Platz.'],
+	inPark: 'Der Platz liegt in einer öffentlichen Grünanlage. Dafür brauchst du zusätzlich eine Erlaubnis, meist vom Straßen- und Grünflächenamt.',
+	notInPark: 'Die Erlaubnis für den Platz selbst kommt dazu: auf Straßen und Plätzen meist vom Straßen- und Grünflächenamt, auf Privatgelände vom Eigentümer.',
 	headline: [
 		() => 'Das gilt als nicht störend.',
 		() => 'Das gilt als wenig störend.',
@@ -64,6 +67,7 @@ const de = {
 		`Musik: ${dayName}, ${event.start} bis ${event.end} Uhr`,
 		`Lautstärke: ${event.level} dB(A) in ${event.measuredAt} m Abstand, Zuschlag für Musik ${event.musicPenalty} dB`,
 		`Gebiet: ${areaName}`,
+		result.park && `Fläche: öffentliche Grünanlage${result.park.name ? `, ${result.park.name}` : ''}`,
 		result.nearest && `Nächste Wohnbebauung: ${de.metres(result.nearest.distance)}${result.nearest.address ? ` (${result.nearest.address})` : ''}, dort rechnerisch ${de.decibels(result.nearest.level)}`,
 		`Einstufung nach VeranstLärmVO: ${result.zone > 2 ? 'über den Richtwerten für störende Veranstaltungen' : Object.values(de.zones).reverse()[result.zone][0]}`,
 		`Betroffene im Umkreis von 500 m: ${Object.entries(de.zones).map(([zone, [label]]) => `${label} ${de.people(...affected(result, zone))}`).join(', ')}`,
@@ -95,6 +99,9 @@ const en = {
 
 	empty: ['There are no homes here.', 'The nearest one is more than 500 m away. At that distance, the weather decides how much arrives.'],
 	inside: ['There is a building right here.', 'Drag the stage to an open space.'],
+	closed: ['This isn’t possible on Tempelhofer Feld.', 'Grün Berlin GmbH runs the former airfield. You can’t hold your own party there, only events it has approved beforehand. Please choose another place.'],
+	inPark: 'This is a public park. You also need permission for it, usually from the district’s parks office (Straßen- und Grünflächenamt).',
+	notInPark: 'You also need permission to use the place itself: usually from the district’s roads office (Straßen- und Grünflächenamt) for streets and squares, from the owner on private land.',
 	headline: [
 		() => 'This counts as not disturbing.',
 		() => 'This counts as slightly disturbing.',
@@ -117,6 +124,7 @@ const en = {
 		`Music: ${dayName}, ${en.hour(event.start)} to ${en.hour(event.end)}`,
 		`Level: ${event.level} dB(A) at ${event.measuredAt} m, music penalty ${event.musicPenalty} dB`,
 		`Area: ${areaName}`,
+		result.park && `Site: public green space${result.park.name ? `, ${result.park.name}` : ''}`,
 		result.nearest && `Nearest home: ${en.metres(result.nearest.distance)}${result.nearest.address ? ` (${result.nearest.address})` : ''}, calculated level there ${en.decibels(result.nearest.level)}`,
 		`Category under VeranstLärmVO: ${result.zone > 2 ? 'above the limits for disturbing events' : Object.values(en.zones).reverse()[result.zone][0]}`,
 		`People affected within 500 m: ${Object.entries(en.zones).map(([zone, [label]]) => `${label} ${en.people(...affected(result, zone))}`).join(', ')}`,
@@ -172,16 +180,21 @@ const en = {
 	}
 };
 
-export const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'de';
+/** On our website the page sits in a shadow root, so its styles and those of the website don't mix. */
+export const root = document.querySelector('#wer-hoert-mit')?.shadowRoot ?? document;
+
+export const language = (new URLSearchParams(location.search).get('lang') ?? document.documentElement.lang).startsWith('en') ? 'en' : 'de';
 export const t = {de, en}[language];
 
 export function translatePage() {
 	if (language === 'de') { return; }
+	for (const element of root.querySelectorAll('[data-t]')) { element.innerHTML = en.page[element.dataset.t]; }
+	for (const attribute of ['placeholder', 'aria-label']) {
+		for (const element of root.querySelectorAll(`[data-t-${attribute}]`)) { element.setAttribute(attribute, en.page[element.getAttribute(`data-t-${attribute}`)]); }
+	}
+	if (root !== document) { return; }
 	document.documentElement.lang = 'en';
 	document.title = 'Who can hear it? Noise calculator for events in Berlin';
-	for (const element of document.querySelectorAll('[data-t]')) { element.innerHTML = en.page[element.dataset.t]; }
-	for (const attribute of ['placeholder', 'aria-label']) {
-		for (const element of document.querySelectorAll(`[data-t-${attribute}]`)) { element.setAttribute(attribute, en.page[element.getAttribute(`data-t-${attribute}`)]); }
-	}
+	document.querySelector('link[rel=canonical]').href = 'https://www.akari-events.de/en/wer-hoert-mit/';
 	Object.assign(document.querySelector('#language'), {href: './', lang: 'de', hreflang: 'de', textContent: 'Deutsch'});
 }

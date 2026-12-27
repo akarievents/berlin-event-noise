@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wer hört mit? Lärm-Rechner für Veranstaltungen in Berlin</title>
 <meta name="description" content="Wie viele Menschen in Berlin hören dein Open Air, und brauchst du eine Genehmigung? Rechner mit Karte aus offenen Daten des Landes Berlin.">
+<link rel="canonical" href="https://www.akari-events.de/wer-hoert-mit/">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header>
+<header id="intro">
 <h1 data-t="title">Wer hört mit?</h1>
 <p data-t="intro">Setz deine Bühne auf die Karte. Du siehst, wie viele Menschen in Berlin deine Musik hören, wo es zu laut wird und ob du eine Genehmigung brauchst.</p>
 <a id="language" href="?lang=en" lang="en" hreflang="en">English</a>
 </header>
 
-<main>
+<main id="calculator">
 <form id="search" role="search">
 <label for="address" data-t="where">Wo steht die Anlage?</label>
 <div class="line"><input id="address" name="address" autocomplete="off" data-t-placeholder="addressExample" placeholder="Straße und Hausnummer"><button data-t="search">Suchen</button></div>
@@ -25,7 +26,7 @@
 
 <div id="map">
 <svg id="picture" role="group">
-<image id="city" preserveAspectRatio="none"></image>
+<image id="city" crossorigin="anonymous" preserveAspectRatio="none"></image>
 <g id="homes"></g>
 <g id="reach"></g>
 <g id="stage" tabindex="0" role="application" aria-describedby="map-help"><circle r="22"/><path d="M-9 7V-5H9V7ZM-13 7H13"/></g>
@@ -37,6 +38,7 @@
 <section id="result" aria-live="polite">
 <h2 id="headline"></h2>
 <p id="advice"></p>
+<p id="permission"></p>
 <p id="nearest"></p>
 </section>
 
@@ -94,6 +96,7 @@
 <li><a href="https://daten.berlin.de/datensaetze/alkis-berlin-gebaude-wfs-728b368a">ALKIS Berlin Gebäude</a></li>
 <li><a href="https://daten.berlin.de/datensaetze/einwohnerdichte-2025-umweltatlas-wfs-b2654f6b">Einwohnerdichte 2025</a><br><small>Amt für Statistik Berlin-Brandenburg / Einwohnerdichte 2025 (Umweltatlas), CC BY 3.0 DE</small></li>
 <li><a href="https://daten.berlin.de/datensaetze/fnp-flachennutzungsplan-berlin-aktuelle-arbeitskarte-wfs-21d4b29c">Flächennutzungsplan Berlin, aktuelle Arbeitskarte</a></li>
+<li><a href="https://daten.berlin.de/datensaetze/grunanlagenbestand-berlin-einschliesslich-der-offentlichen-spielplatze-wfs-737fd0a4">Grünanlagenbestand Berlin</a></li>
 <li><a href="https://daten.berlin.de/datensaetze/adressen-berlin-wfs-634ab8ba">Adressen Berlin</a></li>
 <li><a href="https://daten.berlin.de/datensaetze/karte-von-berlin-1-5000-k5-sw-ausgabe-wms-ae016419">Karte von Berlin 1:5000 (K5)</a></li>
 <li><a href="https://gesetze.berlin.de/perma?a=FVeranstGerImSchV_BE" data-t="ordinance">Veranstaltungslärm-Verordnung</a></li>
@@ -102,7 +105,7 @@
 </section>
 </main>
 
-<footer>
+<footer id="credits">
 <p data-t="footer">Gemacht von <a href="https://www.akari-events.de/">Akari Events</a>, Berlin. <a href="https://github.com/akarievents/berlin-event-noise/tree/main/rechner">Quellcode</a> unter MIT-Lizenz, Texte und Grafiken unter CC BY 4.0. Mehr dazu im Ratgeber <a href="https://www.akari-events.de/laerm-abstand-berechnen/">Lärm-Abstand berechnen</a>. <a href="https://www.akari-events.de/impressum/">Impressum</a>, <a href="https://www.akari-events.de/datenschutzerklaerung/">Datenschutz</a>. Die Karte lädt deinen Ort direkt beim Geodienst des Landes Berlin.</p>
 </footer>
 <noscript>Der Rechner braucht JavaScript.</noscript>

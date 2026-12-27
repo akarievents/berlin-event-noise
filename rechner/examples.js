@@ -11,5 +11,5 @@ export const places = [
 	['Mauerpark', 391640, 5822657, 3776],
 	['Treptower Park', 396047, 5816475, 447],
 	['Alexanderplatz', 392292, 5820250, 55],
-	['Tempelhofer Feld', 391563, 5814903, 0]
+	['Hasenheide', 392367, 5815942, 0]
 ];

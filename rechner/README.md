@@ -7,9 +7,9 @@ Lärm-Rechner für Veranstaltungen in Berlin, gebaut mit offenen Daten des Lande
 Du setzt eine Bühne auf die Karte und gibst an, wann und wie laut gespielt wird. Der Rechner zeigt:
 
 - wie viele Menschen in welcher Zone wohnen: nicht störend, wenig störend, störend oder zu laut nach der Berliner Veranstaltungslärm-Verordnung
-- ob du eine Genehmigung brauchst
+- ob du eine Genehmigung brauchst, und ob der Platz in einer öffentlichen Grünanlage liegt
 - was am meisten hilft: leiser drehen oder früher aufhören
-- was dieselbe Party an acht Berliner Orten bedeutet: Am Boxhagener Platz wohnen rund 15.000 Menschen in der störenden Zone, am Alexanderplatz 55, auf dem Tempelhofer Feld niemand
+- was dieselbe Party an acht Berliner Orten bedeutet: Am Boxhagener Platz wohnen rund 15.000 Menschen in der störenden Zone, am Alexanderplatz 55, in der Hasenheide niemand
 - die Angaben für den Antrag beim Umwelt- und Naturschutzamt, zum Kopieren
 
 ## Daten
@@ -21,6 +21,7 @@ Alles kommt beim Öffnen direkt aus dem Geodatendienst des Landes Berlin. Es gib
 | [ALKIS Berlin Gebäude](https://daten.berlin.de/datensaetze/alkis-berlin-gebaude-wfs-728b368a) | Lage, Nutzung und Geschosse der Wohnhäuser | dl-de/zero-2-0 |
 | [Einwohnerdichte 2025 (Umweltatlas)](https://daten.berlin.de/datensaetze/einwohnerdichte-2025-umweltatlas-wfs-b2654f6b) | Einwohner je Häuserblock | CC BY 3.0 DE, Amt für Statistik Berlin-Brandenburg |
 | [Flächennutzungsplan, aktuelle Arbeitskarte](https://daten.berlin.de/datensaetze/fnp-flachennutzungsplan-berlin-aktuelle-arbeitskarte-wfs-21d4b29c) | Art des Gebiets | dl-de/zero-2-0 |
+| [Grünanlagenbestand Berlin](https://daten.berlin.de/datensaetze/grunanlagenbestand-berlin-einschliesslich-der-offentlichen-spielplatze-wfs-737fd0a4) | ob der Platz in einer öffentlichen Grünanlage liegt | dl-de/zero-2-0 |
 | [Adressen Berlin](https://daten.berlin.de/datensaetze/adressen-berlin-wfs-634ab8ba) | Adresssuche | dl-de/zero-2-0 |
 | [Karte von Berlin 1:5000 (K5)](https://daten.berlin.de/datensaetze/karte-von-berlin-1-5000-k5-sw-ausgabe-wms-ae016419) | Hintergrund | dl-de/zero-2-0 |
 
@@ -31,6 +32,7 @@ Alles kommt beim Öffnen direkt aus dem Geodatendienst des Landes Berlin. Es gib
 3. **Bewertung.** Am Tag wird über 16 Stunden gemittelt, mit Zuschlag für Musik und für empfindliche Zeiten. Nach 22 Uhr zählt die lauteste volle Stunde. Die Richtwerte stehen in den §§ 6 bis 11 der [Veranstaltungslärm-Verordnung](https://gesetze.berlin.de/perma?a=FVeranstGerImSchV_BE), gerechnet wird mit [`distance.js`](../distance.js).
 4. **Gebiet.** Wohnbauflächen gelten als allgemeines Wohngebiet, gemischte Bauflächen als Mischgebiet, gewerbliche als Gewerbegebiet. Alles andere wird zur Sicherheit wie ein Wohngebiet behandelt. Krankenhäuser und Pflegeheime haben eigene Richtwerte.
 5. **Menschen.** Berlin veröffentlicht die Einwohnerzahl je Block. Sie wird auf die Wohnhäuser des Blocks verteilt, nach Grundfläche mal Geschosszahl. Zeigt das Kataster in einem Block kein Wohnhaus, obwohl dort mindestens 10 Menschen gemeldet sind, zählen seine übrigen Gebäude. Das betrifft zum Beispiel den ehemaligen Flughafen Tempelhof mit 828 gemeldeten Menschen.
+6. **Platz.** In einer öffentlichen Grünanlage weist der Rechner darauf hin, dass du dafür eine eigene Erlaubnis brauchst. Auf dem Tempelhofer Feld gibt er kein Ergebnis aus: Dort sind nur Veranstaltungen möglich, die die Grün Berlin GmbH genehmigt hat.
 
 ## Grenzen
 

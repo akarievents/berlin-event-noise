@@ -1,23 +1,24 @@
-:root {
-	--ink: #1c1d1f; --soft: #55575b; --line: #c9c9c4; --paper: #f7f7f5; --link: #0a6b3d;
-	/* from light to dark, so the zones also differ without colour vision */
-	--z0: #9ad3bc; --z1: #f3c44d; --z2: #d9552b; --z3: #5a1038;
+/* :host is for our website, where the page sits in a shadow root */
+:root, :host {
+	--ink: #1c1d1f; --soft: #55575b; --line: #c9c9c4; --paper: #f7f7f5; --link: #0a7a45;
+	/* the louder, the darker, so the zones also differ without colour vision */
+	--z0: #b9e3cd; --z1: #e3a81c; --z2: #c2410c; --z3: #1c1d1f;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-header, main, footer { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
-header { position: relative; padding-top: 36px; padding-bottom: 24px; }
+body, :host { display: block; margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+#intro, #calculator, #credits { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+#intro { position: relative; padding-top: 36px; padding-bottom: 24px; }
 h1 { font-size: clamp(38px, 6vw, 68px); line-height: 1; letter-spacing: -.035em; margin: 0 0 14px; }
 h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 12px; }
 p { margin: 0 0 12px; max-width: 66ch; }
-header p { font-size: 20px; line-height: 1.45; margin: 0; max-width: 52ch; }
+#intro p { font-size: 20px; line-height: 1.45; margin: 0; max-width: 52ch; }
 a { color: var(--link); text-underline-offset: 3px; }
 #language { position: absolute; top: 40px; right: 24px; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 [hidden] { display: none !important; }
 small { font-size: 15px; color: var(--soft); }
 
-main { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 24px 32px; grid-template-areas: "search map" "event map" "event result" "zones compare" "places places" "about about"; grid-template-rows: auto 1fr auto; }
+#calculator { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 24px 32px; grid-template-areas: "search map" "event map" "event result" "zones compare" "places places" "about about"; grid-template-rows: auto 1fr auto; }
 #search { grid-area: search; }
 #event { grid-area: event; }
 #map { grid-area: map; }
@@ -71,11 +72,8 @@ input[type=range] { padding: 0; min-height: 34px; border: 0; background: none; a
 #map-help { font-size: 15px; color: var(--soft); margin: 8px 0 0; }
 
 /* result */
-#result { background: var(--ink); color: #fff; padding: 24px 28px; border-left: 12px solid #7a7c80; }
-#result[data-zone="0"] { border-color: var(--z0); }
-#result[data-zone="1"] { border-color: var(--z1); }
-#result[data-zone="2"] { border-color: var(--z2); }
-#result[data-zone="3"] { border-color: #b0487a; }
+#result { background: var(--ink); color: #fff; padding: 24px 28px; }
+#result p:empty { display: none; }
 #headline { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
 #result p:last-child { margin: 0; color: #cfcfca; }
 
@@ -96,8 +94,8 @@ td:last-child { font-weight: 700; }
 
 .bars { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
 .bars li { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-variant-numeric: tabular-nums; }
-.bars i { grid-column: 1 / -1; height: 14px; background: var(--z2); }
-#compare li:first-child i { background: var(--ink); }
+.bars i { grid-column: 1 / -1; height: 14px; background: var(--ink); }
+#compare li + li i { background: var(--link); }
 
 #places { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 0 32px; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
 #places .bars { margin-top: 4px; }
@@ -106,13 +104,13 @@ td:last-child { font-weight: 700; }
 ol { margin: 0; padding-left: 22px; }
 li + li { margin-top: 8px; }
 .plain { list-style: none; margin: 0; padding: 0; }
-footer { margin-top: 48px; padding-top: 20px; padding-bottom: 48px; }
-footer p { max-width: 90ch; font-size: 15px; color: var(--soft); margin: 0; }
+#credits { margin-top: 48px; padding-top: 20px; padding-bottom: 48px; }
+#credits p { max-width: 90ch; font-size: 15px; color: var(--soft); margin: 0; }
 
 @media (max-width: 940px) {
-	main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "map" "result" "event" "zones" "compare" "places" "about"; grid-template-rows: none; }
-	header, main, footer { padding-left: 18px; padding-right: 18px; }
-	header { padding-top: 24px; }
+	#calculator { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "map" "result" "event" "zones" "compare" "places" "about"; grid-template-rows: none; }
+	#intro, #calculator, #credits { padding-left: 18px; padding-right: 18px; }
+	#intro { padding-top: 24px; }
 	#language { top: 22px; right: 18px; }
 	#picture { height: 62vw; min-height: 320px; }
 	#places, #about { grid-template-columns: minmax(0, 1fr); }
@@ -121,7 +119,7 @@ footer p { max-width: 90ch; font-size: 15px; color: var(--soft); margin: 0; }
 	#zones, #compare { margin-top: 12px; }
 }
 @media (max-width: 480px) {
-	header { display: flex; flex-direction: column; padding-top: 16px; }
+	#intro { display: flex; flex-direction: column; padding-top: 16px; }
 	#language { position: static; order: -1; align-self: flex-end; }
 	th, td { padding-left: 10px; }
 	thead th { font-size: 14px; }

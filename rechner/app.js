@@ -1,10 +1,10 @@
 // The page: reads the form, draws the map as SVG and shows the result.
-import {RELOAD_AFTER, findAddresses, loadHomes, mapPicture} from './berlin.js';
+import {RELOAD_AFTER, findAddresses, loadSurroundings, mapPicture} from './berlin.js';
 import * as examples from './examples.js';
-import {alternatives, disturbed, rate, reachOf} from './model.js';
-import {t, translatePage} from './texts.js';
+import {alternatives, contains, disturbed, rate, reachOf} from './model.js';
+import {root, t, translatePage} from './texts.js';
 
-const $ = selector => document.querySelector(selector);
+const $ = selector => root.querySelector(selector);
 const form = $('#event'), svg = $('#picture');
 
 translatePage();
@@ -18,13 +18,15 @@ const plan = {position: [391640, 5822657], name: 'Mauerpark'};
 
 const readEvent = () => Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, /^\d+$/.test(value) ? +value : value]));
 
+/** Returns false if there's no plan in the address. */
 function restore() {
 	const saved = new URLSearchParams(location.hash.slice(1)), x = +saved.get('x'), y = +saved.get('y');
-	if (!x || !y) { return; }
+	if (!x || !y) { return false; }
 	Object.assign(plan, {position: [x, y], name: saved.get('name') || t.pointOnMap});
 	for (const field of form.elements) {
 		if (saved.has(field.name)) { field.value = saved.get(field.name); }
 	}
+	return true;
 }
 
 function save() {
@@ -34,7 +36,7 @@ function save() {
 
 // The map. Everything is drawn in metres, relative to where the data was loaded (y points down in SVG).
 
-let homes = [], origin, result;
+let homes = [], parks = [], origin, result;
 const view = {center: undefined, width: 760};
 
 const toMap = ([x, y]) => [x - origin[0], origin[1] - y];
@@ -105,7 +107,7 @@ function bar(label, value, share) {
 
 function update() {
 	const event = readEvent();
-	result = {event, ...rate(homes, plan.position, event)};
+	result = {event, ...rate(homes, plan.position, event), park: parks.find(({rings}) => contains(rings, plan.position))};
 	const {nearest, rated, zone, zones} = result, address = nearest?.home.address.split(/[,;]/)[0];
 	if (nearest) { nearest.address = address; }
 
@@ -113,12 +115,13 @@ function update() {
 	$('#level-means').textContent = t.level(event.level);
 	form.level.setAttribute('aria-valuetext', t.decibels(event.level));
 
-	const inside = nearest?.distance === 0,
-	[headline, advice] = !nearest ? t.empty : inside ? t.inside : [t.headline[zone](result), t.advice[zone](result)];
-	$('#result').dataset.zone = !nearest || inside ? '' : zone;
+	const {park} = result, inside = nearest?.distance === 0, noResult = park?.closed || inside,
+	[headline, advice] = park?.closed ? t.closed : inside ? t.inside : nearest ? [t.headline[zone](result), t.advice[zone](result)] : t.empty;
+	$('#result').dataset.zone = noResult || !nearest ? '' : zone;
 	$('#headline').textContent = headline;
 	$('#advice').textContent = advice;
-	$('#nearest').textContent = nearest && !inside ? t.nearest(nearest) : '';
+	$('#permission').textContent = noResult ? '' : park ? t.inPark : t.notInPark;
+	$('#nearest').textContent = nearest && !noResult ? t.nearest(nearest) : '';
 
 	for (const {home} of result.rated) { home.zone = undefined; }
 	for (const home of homes) { home.path.removeAttribute('class'); }
@@ -137,7 +140,7 @@ function update() {
 	}));
 
 	const planned = disturbed(result);
-	$('#compare').hidden = planned.residents < 1 || inside;
+	$('#compare').hidden = planned.residents < 1 || noResult;
 	const bars = [{label: t.asPlanned, ...planned}, ...alternatives(homes, plan.position, event)
 		.map(({change, ...rest}) => ({label: t.change(change, event.level - change.level), ...rest}))
 		.sort((a, b) => b.residents - a.residents)];
@@ -153,9 +156,9 @@ async function load(focusView) {
 	const current = ++request, position = plan.position;
 	$('#status').textContent = t.loading;
 	try {
-		const loaded = await loadHomes(position);
+		const loaded = await loadSurroundings(position);
 		if (current !== request) { return; } // the stage has moved on
-		homes = loaded;
+		({homes, parks} = loaded);
 		origin = position;
 		if (focusView || !view.center) { view.center = position; }
 		drawHomes();
@@ -293,8 +296,7 @@ $('#places ul').addEventListener('click', e => {
 });
 
 addEventListener('hashchange', () => {
-	restore();
-	load(true);
+	if (restore()) { load(true); }
 });
 restore();
 load(true);

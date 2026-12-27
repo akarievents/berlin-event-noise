@@ -133,7 +133,7 @@ const en = {
 
 	page: {
 		title: 'Who can hear it?',
-		intro: 'Put your stage on the map. You see how many people in Berlin hear your music, where it gets too loud and whether you need a permit.',
+		intro: 'The noise calculator for events in Berlin. Put your stage on the map to see how many people hear your music, where it gets too loud and whether you need a permit.',
 		where: 'Where is the sound system?',
 		addressExample: 'Street and number',
 		search: 'Search',
@@ -166,11 +166,11 @@ const en = {
 		compare: 'What helps most?',
 		compareIntro: 'This many people live where it counts as disturbing or too loud:',
 		places: 'The same party in eight places',
-		placesIntro: '90 dB(A) at 10 m, Monday to Saturday from 4 to 10 pm. This many people live where that counts as disturbing or too loud. Tap a place to open it on the map.',
+		placesIntro: '90&nbsp;dB(A) at 10&nbsp;m, Monday to Saturday from 4 to 10&nbsp;pm. This many people live where that counts as disturbing or too loud. Tap a place to open it on the map.',
 		method: 'How it is calculated',
 		methodSteps: `<li>Sound spreads freely. Twice the distance means 6 dB less.</li>
 <li>For every residential building within 500 m, the distance from the stage to the nearest wall counts.</li>
-<li>The level is rated under Berlin’s event noise ordinance: averaged over 16 hours, with penalties for music and for sensitive hours. After 10 pm the loudest hour counts.</li>
+<li>The level is rated under Berlin’s event noise ordinance: averaged over 16 hours, with penalties for music and for sensitive hours. After 10&nbsp;pm the loudest hour counts.</li>
 <li>Berlin publishes the number of residents per block. They are spread over the block’s homes by footprint times storeys.</li>`,
 		limits: 'What it can’t do',
 		limitsText: 'It knows no buildings that shield the sound, no wind and no bass. In dense areas fewer people are likely to hear the music than shown, with a tailwind more. The land-use plan is coarse, the environmental office of the district has the last word. The result helps you choose a place. It doesn’t replace an acoustic report or legal advice.',

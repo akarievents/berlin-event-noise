@@ -37,7 +37,8 @@ function save() {
 // The map. Everything is drawn in metres, relative to where the data was loaded (y points down in SVG).
 
 let homes = [], parks = [], origin, result;
-const view = {center: undefined, width: 760};
+// at first wide enough to show the homes up to 240 m north and south of the stage
+const view = {center: undefined, width: Math.max(700, 480 * svg.clientWidth / svg.clientHeight)};
 
 const toMap = ([x, y]) => [x - origin[0], origin[1] - y];
 const pixel = () => view.width / svg.clientWidth; // metres per CSS pixel
@@ -140,6 +141,7 @@ function update() {
 	}));
 
 	const planned = disturbed(result);
+	$('#zones').hidden = !!park?.closed;
 	$('#compare').hidden = planned.residents < 1 || noResult;
 	const bars = [{label: t.asPlanned, ...planned}, ...alternatives(homes, plan.position, event)
 		.map(({change, ...rest}) => ({label: t.change(change, event.level - change.level), ...rest}))
@@ -225,7 +227,7 @@ $('#stage').addEventListener('keydown', e => {
 });
 
 function zoom(factor) {
-	view.width = Math.min(1500, Math.max(150, view.width * factor));
+	view.width = Math.min(1800, Math.max(150, view.width * factor));
 	if (origin) { drawView(); }
 }
 $('#closer').addEventListener('click', () => zoom(1 / 1.4));

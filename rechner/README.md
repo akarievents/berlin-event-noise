@@ -2,7 +2,7 @@
 
 Lärm-Rechner für Veranstaltungen in Berlin, gebaut mit offenen Daten des Landes.
 
-**[Rechner öffnen](https://akarievents.github.io/berlin-event-noise/rechner/)** · [English version](https://akarievents.github.io/berlin-event-noise/rechner/?lang=en)
+**[Rechner öffnen](https://www.akari-events.de/wer-hoert-mit/)** · [English version](https://www.akari-events.de/en/wer-hoert-mit/) · [Fassung aus diesem Ordner](https://akarievents.github.io/berlin-event-noise/rechner/)
 
 Du setzt eine Bühne auf die Karte und gibst an, wann und wie laut gespielt wird. Der Rechner zeigt:
 

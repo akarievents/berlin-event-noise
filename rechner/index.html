@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer hört mit? Lärm-Rechner für Veranstaltungen in Berlin</title>
+<meta name="description" content="Wie viele Menschen in Berlin hören dein Open Air, und brauchst du eine Genehmigung? Rechner mit Karte aus offenen Daten des Landes Berlin.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+<h1 data-t="title">Wer hört mit?</h1>
+<p data-t="intro">Setz deine Bühne auf die Karte. Du siehst, wie viele Menschen in Berlin deine Musik hören, wo es zu laut wird und ob du eine Genehmigung brauchst.</p>
+<a id="language" href="?lang=en" lang="en" hreflang="en">English</a>
+</header>
+
+<main>
+<form id="search" role="search">
+<label for="address" data-t="where">Wo steht die Anlage?</label>
+<div class="line"><input id="address" name="address" autocomplete="off" data-t-placeholder="addressExample" placeholder="Straße und Hausnummer"><button data-t="search">Suchen</button></div>
+<ul id="matches" hidden></ul>
+<p id="status" role="status"></p>
+</form>
+
+<div id="map">
+<svg id="picture" role="group">
+<image id="city" preserveAspectRatio="none"></image>
+<g id="homes"></g>
+<g id="reach"></g>
+<g id="stage" tabindex="0" role="application" aria-describedby="map-help"><circle r="22"/><path d="M-9 7V-5H9V7ZM-13 7H13"/></g>
+</svg>
+<div class="zoom"><button type="button" id="closer" data-t-aria-label="closer" aria-label="Näher heran">+</button><button type="button" id="wider" data-t-aria-label="wider" aria-label="Weiter weg">−</button></div>
+<p id="map-help" data-t="mapHelp">Tipp auf die Karte oder zieh die Bühne. Mit den Pfeiltasten geht es in 5-Meter-Schritten, mit Umschalt in 25-Meter-Schritten.</p>
+</div>
+
+<section id="result" aria-live="polite">
+<h2 id="headline"></h2>
+<p id="advice"></p>
+<p id="nearest"></p>
+</section>
+
+<form id="event">
+<label class="wide" for="level"><span><span data-t="level">Lautstärke</span> <output id="level-value"></output></span><input type="range" id="level" name="level" min="60" max="110" value="90"><small id="level-means"></small></label>
+<label><span data-t="measuredAt">Gemessen in</span><select name="measuredAt"><option value="5">5 m</option><option value="10" selected>10 m</option><option value="20">20 m</option></select></label>
+<label><span data-t="day">Tag</span><select name="day"><option value="working day" data-t="workingDay">Mo bis Sa</option><option value="Sunday or holiday" data-t="sunday">So, Feiertag</option></select></label>
+<label><span data-t="start">Musik ab</span><select name="start"></select></label>
+<label><span data-t="end">Schluss um</span><select name="end"></select></label>
+<label class="wide"><span data-t="area">Gebiet, in dem die Häuser stehen</span><select name="area"><option value="plan" data-t="fromPlan">laut Flächennutzungsplan</option><option value="purely residential" data-t="purely">Reines Wohngebiet</option><option value="general residential" data-t="general">Allgemeines Wohngebiet</option><option value="mixed use" data-t="mixed">Kern-, Dorf- und Mischgebiet</option><option value="commercial" data-t="commercial">Gewerbegebiet</option></select></label>
+<label class="wide"><span data-t="penalty">Zuschlag für Musik</span><select name="musicPenalty"><option value="0" data-t="penalty0">0 dB, nur Hintergrundgeräusch</option><option value="3" selected data-t="penalty3">3 dB, Melodie erkennbar</option><option value="6" data-t="penalty6">6 dB, Text deutlich zu verstehen</option></select></label>
+</form>
+
+<section id="zones">
+<h2 data-t="zones">Wer wohnt wo?</h2>
+<table>
+<caption data-t="zonesCaption">Umkreis 500 m, Einwohner 2025, geschätzt und gerundet</caption>
+<thead><tr><th scope="col" data-t="zone">Am Wohnhaus</th><th scope="col" data-t="homes">Häuser</th><th scope="col" data-t="people">Menschen</th></tr></thead>
+<tbody></tbody>
+</table>
+<button type="button" id="copy" data-t="copy">Angaben für den Antrag kopieren</button> <span id="copied" role="status"></span>
+</section>
+
+<section id="compare">
+<h2 data-t="compare">Was hilft am meisten?</h2>
+<p data-t="compareIntro">So viele Menschen wohnen dort, wo es als störend oder zu laut gilt:</p>
+<ul></ul>
+</section>
+
+<section id="about">
+<div>
+<h2 data-t="method">So wird gerechnet</h2>
+<ol data-t="methodSteps">
+<li>Der Schall breitet sich frei aus. Doppelter Abstand bringt 6 dB weniger.</li>
+<li>Für jedes Wohnhaus im Umkreis von 500 m zählt der Abstand von der Bühne bis zur nächsten Wand.</li>
+<li>Der Pegel wird nach der Berliner Veranstaltungslärm-Verordnung bewertet: über 16 Stunden gemittelt, mit Zuschlägen für Musik und für empfindliche Zeiten. Nach 22 Uhr zählt die lauteste Stunde.</li>
+<li>Berlin veröffentlicht die Einwohnerzahl je Häuserblock. Sie wird nach Grundfläche mal Geschossen auf die Wohnhäuser des Blocks verteilt.</li>
+</ol>
+</div>
+<div>
+<h2 data-t="limits">Was die Rechnung nicht kann</h2>
+<p data-t="limitsText">Sie kennt keine Häuser, die den Schall abschirmen, keinen Wind und keinen Bass. In dichten Vierteln hören deshalb eher weniger Menschen mit als angezeigt, bei Rückenwind mehr. Der Flächennutzungsplan ist grob, verbindlich stuft das Umwelt- und Naturschutzamt ein. Das Ergebnis hilft bei der Platzwahl. Es ersetzt kein Gutachten und keine Rechtsberatung.</p>
+</div>
+<div>
+<h2 data-t="data">Offene Daten</h2>
+<ul class="plain">
+<li><a href="https://daten.berlin.de/datensaetze/alkis-berlin-gebaude-wfs-728b368a">ALKIS Berlin Gebäude</a></li>
+<li><a href="https://daten.berlin.de/datensaetze/einwohnerdichte-2025-umweltatlas-wfs-b2654f6b">Einwohnerdichte 2025</a><br><small>Amt für Statistik Berlin-Brandenburg / Einwohnerdichte 2025 (Umweltatlas), CC BY 3.0 DE</small></li>
+<li><a href="https://daten.berlin.de/datensaetze/fnp-flachennutzungsplan-berlin-aktuelle-arbeitskarte-wfs-21d4b29c">Flächennutzungsplan Berlin, aktuelle Arbeitskarte</a></li>
+<li><a href="https://daten.berlin.de/datensaetze/adressen-berlin-wfs-634ab8ba">Adressen Berlin</a></li>
+<li><a href="https://daten.berlin.de/datensaetze/karte-von-berlin-1-5000-k5-sw-ausgabe-wms-ae016419">Karte von Berlin 1:5000 (K5)</a></li>
+<li><a href="https://gesetze.berlin.de/perma?a=FVeranstGerImSchV_BE" data-t="ordinance">Veranstaltungslärm-Verordnung</a></li>
+</ul>
+</div>
+</section>
+</main>
+
+<footer>
+<p data-t="footer">Gemacht von <a href="https://www.akari-events.de/">Akari Events</a>, Berlin. <a href="https://github.com/akarievents/berlin-event-noise/tree/main/rechner">Quellcode</a> unter MIT-Lizenz, Texte und Grafiken unter CC BY 4.0. Mehr dazu im Ratgeber <a href="https://www.akari-events.de/laerm-abstand-berechnen/">Lärm-Abstand berechnen</a>. <a href="https://www.akari-events.de/impressum/">Impressum</a>, <a href="https://www.akari-events.de/datenschutzerklaerung/">Datenschutz</a>. Die Karte lädt deinen Ort direkt beim Geodienst des Landes Berlin.</p>
+</footer>
+<noscript>Der Rechner braucht JavaScript.</noscript>
+</body>
+</html>

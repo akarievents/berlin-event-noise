@@ -1,5 +1,6 @@
 // The page: reads the form, draws the map as SVG and shows the result.
 import {RELOAD_AFTER, findAddresses, loadHomes, mapPicture} from './berlin.js';
+import * as examples from './examples.js';
 import {alternatives, disturbed, rate, reachOf} from './model.js';
 import {t, translatePage} from './texts.js';
 
@@ -96,6 +97,12 @@ function drawStage() {
 
 // The result
 
+function bar(label, value, share) {
+	const item = document.createElement('li');
+	item.innerHTML = `<span>${label}</span><b>${value}</b><i style="width:${100 * share}%"></i>`;
+	return item;
+}
+
 function update() {
 	const event = readEvent();
 	result = {event, ...rate(homes, plan.position, event)};
@@ -134,11 +141,7 @@ function update() {
 	const bars = [{label: t.asPlanned, ...planned}, ...alternatives(homes, plan.position, event)
 		.map(({change, ...rest}) => ({label: t.change(change, event.level - change.level), ...rest}))
 		.sort((a, b) => b.residents - a.residents)];
-	$('#compare ul').replaceChildren(...bars.map(({label, residents, beyond}) => {
-		const item = document.createElement('li');
-		item.innerHTML = `<span>${label}</span><b>${t.people(residents, beyond)}</b><i style="width:${100 * residents / planned.residents}%"></i>`;
-		return item;
-	}));
+	$('#compare ul').replaceChildren(...bars.map(({label, residents, beyond}) => bar(label, t.people(residents, beyond), residents / planned.residents)));
 
 	save();
 }
@@ -277,5 +280,21 @@ $('#copy').addEventListener('click', async () => {
 	setTimeout(() => { $('#copied').textContent = ''; }, 3000);
 });
 
+// The same event in other places
+
+const most = Math.max(...examples.places.map(place => place[3]));
+$('#places ul').append(...examples.places.map(([name, x, y, residents]) =>
+	bar(`<a href="#${new URLSearchParams({x, y, name, ...examples.event})}">${name}</a>`, t.people(residents), residents / most)
+));
+$('#places ul').addEventListener('click', e => {
+	if (!e.target.closest('a')) { return; }
+	$('#map').scrollIntoView({block: 'center'});
+	$('#stage').focus({preventScroll: true});
+});
+
+addEventListener('hashchange', () => {
+	restore();
+	load(true);
+});
 restore();
 load(true);

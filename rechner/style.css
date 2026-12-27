@@ -17,13 +17,14 @@ a { color: var(--link); text-underline-offset: 3px; }
 [hidden] { display: none !important; }
 small { font-size: 15px; color: var(--soft); }
 
-main { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 24px 32px; grid-template-areas: "search map" "event map" "event result" "zones compare" "about about"; grid-template-rows: auto 1fr auto; }
+main { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 24px 32px; grid-template-areas: "search map" "event map" "event result" "zones compare" "places places" "about about"; grid-template-rows: auto 1fr auto; }
 #search { grid-area: search; }
 #event { grid-area: event; }
 #map { grid-area: map; }
 #result { grid-area: result; }
 #zones { grid-area: zones; margin-top: 32px; }
 #compare { grid-area: compare; margin-top: 32px; }
+#places { grid-area: places; }
 #about { grid-area: about; }
 
 /* forms */
@@ -93,10 +94,13 @@ tbody th::before { content: ""; position: absolute; left: 0; top: 12px; width: 1
 td { white-space: nowrap; }
 td:last-child { font-weight: 700; }
 
-#compare ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
-#compare li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-variant-numeric: tabular-nums; }
-#compare i { grid-column: 1 / -1; height: 14px; min-width: 2px; background: var(--z2); }
+.bars { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
+.bars li { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-variant-numeric: tabular-nums; }
+.bars i { grid-column: 1 / -1; height: 14px; background: var(--z2); }
 #compare li:first-child i { background: var(--ink); }
+
+#places { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 0 32px; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+#places .bars { margin-top: 4px; }
 
 #about { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 32px; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
 ol { margin: 0; padding-left: 22px; }
@@ -106,12 +110,14 @@ footer { margin-top: 48px; padding-top: 20px; padding-bottom: 48px; }
 footer p { max-width: 90ch; font-size: 15px; color: var(--soft); margin: 0; }
 
 @media (max-width: 940px) {
-	main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "map" "result" "event" "zones" "compare" "about"; grid-template-rows: none; }
+	main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "map" "result" "event" "zones" "compare" "places" "about"; grid-template-rows: none; }
 	header, main, footer { padding-left: 18px; padding-right: 18px; }
 	header { padding-top: 24px; }
 	#language { top: 22px; right: 18px; }
 	#picture { height: 62vw; min-height: 320px; }
-	#about { grid-template-columns: 1fr; }
+	#places, #about { grid-template-columns: minmax(0, 1fr); }
+	#places { margin-top: 12px; }
+	#places .bars { margin-top: 20px; }
 	#zones, #compare { margin-top: 12px; }
 }
 @media (max-width: 480px) {

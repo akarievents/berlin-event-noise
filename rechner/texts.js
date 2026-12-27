@@ -157,6 +157,8 @@ const en = {
 		copy: 'Copy details for the application',
 		compare: 'What helps most?',
 		compareIntro: 'This many people live where it counts as disturbing or too loud:',
+		places: 'The same party in eight places',
+		placesIntro: '90 dB(A) at 10 m, Monday to Saturday from 4 to 10 pm. This many people live where that counts as disturbing or too loud. Tap a place to open it on the map.',
 		method: 'How it is calculated',
 		methodSteps: `<li>Sound spreads freely. Twice the distance means 6 dB less.</li>
 <li>For every residential building within 500 m, the distance from the stage to the nearest wall counts.</li>

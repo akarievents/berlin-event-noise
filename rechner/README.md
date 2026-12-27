@@ -9,6 +9,7 @@ Du setzt eine Bühne auf die Karte und gibst an, wann und wie laut gespielt wird
 - wie viele Menschen in welcher Zone wohnen: nicht störend, wenig störend, störend oder zu laut nach der Berliner Veranstaltungslärm-Verordnung
 - ob du eine Genehmigung brauchst
 - was am meisten hilft: leiser drehen oder früher aufhören
+- was dieselbe Party an acht Berliner Orten bedeutet: Am Boxhagener Platz wohnen rund 15.000 Menschen in der störenden Zone, am Alexanderplatz 55, auf dem Tempelhofer Feld niemand
 - die Angaben für den Antrag beim Umwelt- und Naturschutzamt, zum Kopieren
 
 ## Daten
@@ -52,6 +53,7 @@ Reines HTML, CSS und JavaScript, ohne Bibliothek und ohne Build-Schritt.
 | `berlin.js` | Abruf der offenen Daten |
 | `app.js` | Karte und Bedienung |
 | `texts.js` | alle Texte, Deutsch und Englisch |
+| `examples.js` | die acht Beispielorte mit ihren Ergebnissen, Stand 27.12.2026 |
 | `test.mjs` | Prüfung der Rechnung an einem erfundenen Viertel |
 
 ```sh

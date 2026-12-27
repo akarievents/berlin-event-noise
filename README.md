@@ -7,10 +7,12 @@ How far does an open-air sound system have to be from the nearest home to stay w
 - `distance.js`: the same calculation for the browser and Node.js
 - `test.mjs`: compares the module with every row of the table
 - `index.html`: project page with a small demo
+- [`rechner/`](rechner): [map that counts the people living in each noise zone](https://akarievents.github.io/berlin-event-noise/rechner/?lang=en), built on Berlin's open geodata, in German and English
 
 ```sh
 python3 generate.py   # writes the table
 node test.mjs         # 2880 rows, 0 differences
+node rechner/test.mjs # checks the map's calculation
 ```
 
 ## Method

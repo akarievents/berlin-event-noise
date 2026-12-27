@@ -38,30 +38,51 @@ export async function findAddresses(text) {
 	}));
 }
 
+// What a building is used for is a number in the register (gfk). These mean that people live there:
+// houses, residential homes, houses with shops or offices, shelters
+const HOMES = 'gfk BETWEEN 1000 AND 1024 OR gfk BETWEEN 1100 AND 1223 OR gfk IN (2310,2320,3064,3066,3100)',
+// hospitals, nursing homes and sanatoriums, they have their own limits
+CARE = [3051, 3052, 3242],
+PARKING = 'gfk BETWEEN 2460 AND 2465';
+
+const toHomes = building => polygonsOf(building).map(rings => {
+	const {gfk, aog: storeys, namlag: address} = building.properties;
+	return {rings, storeys: storeys || 1, address: address ?? '', hospital: CARE.includes(gfk)};
+});
+
+const isIn = ({rings}) => home => contains(rings, middleOf(home.rings));
+
+function boxAround(rings) {
+	const xs = rings.flat().map(corner => corner[0]), ys = rings.flat().map(corner => corner[1]);
+	return `BBOX(geom,${Math.min(...xs)},${Math.min(...ys)},${Math.max(...xs)},${Math.max(...ys)})`;
+}
+
 /** All homes around a place, each with its polygon, storeys, type of area and share of the block's residents. */
 export async function loadHomes([x, y]) {
 	const within = metres => `DWITHIN(geom,POINT(${x.toFixed(1)} ${y.toFixed(1)}),${metres},meters)`,
-	lived = ['wohn', 'heim', 'krankenhaus', 'sanatorium', 'hospiz'].map(word => `bezgfk ILIKE '%${word}%'`).join(' OR ');
+	loadBuildings = filter => features('alkis_gebaeude', 'gebaeude', filter, 'gfk,aog,namlag,geom', 9000);
 
-	const [buildings, blocks, plan] = await Promise.all([
-		features('alkis_gebaeude', 'gebaeude', `${within(HOMES_WITHIN)} AND (${lived})`, 'bezgfk,aog,namlag,geom', 9000),
+	const [buildings, blockFeatures, plan] = await Promise.all([
+		loadBuildings(`${within(HOMES_WITHIN)} AND (${HOMES} OR gfk IN (${CARE}))`),
 		features('ua_einwohnerdichte_2025', 'ua_einwohnerdichte_2025', within(BLOCKS_WITHIN), 'ew2025,geom', 1000),
 		features('fnp_ak', 'fnp_ak_vektor', within(BLOCKS_WITHIN), 'nutzungsart,geom', 1000)
 	]);
 
-	const homes = buildings.flatMap(building => {
-		const {bezgfk: use, aog: storeys, namlag: address} = building.properties,
-		hospital = /krankenhaus|pflegeheim|sanatorium|hospiz/i.test(use);
-		if (!hospital && !/wohn|senioren.*heim|studentenheim|schwesternheim|kinderheim/i.test(use) || /wochenend/i.test(use)) { return []; }
-		return polygonsOf(building).map(rings => ({rings, hospital, address: address ?? '', storeys: storeys || 1}));
-	});
+	const homes = buildings.flatMap(toHomes),
+	blocks = blockFeatures.map(block => ({residents: block.properties.ew2025 ?? 0, rings: polygonsOf(block).flat()}));
 
-	spreadResidents(homes, blocks.map(block => ({residents: block.properties.ew2025 ?? 0, rings: polygonsOf(block).flat()})));
+	// Some blocks have residents but no home in the register, for example the former airport in Tempelhof.
+	// There, all buildings count except car parks
+	const withoutHome = blocks.filter(block => block.residents >= 10 && !homes.some(isIn(block)));
+	if (withoutHome.length) {
+		const others = await loadBuildings(`aog>0 AND (gfk IS NULL OR NOT ${PARKING}) AND (${withoutHome.map(({rings}) => boxAround(rings)).join(' OR ')})`);
+		homes.push(...others.flatMap(toHomes).filter(home => withoutHome.some(block => isIn(block)(home))));
+	}
+
+	spreadResidents(homes, blocks);
 
 	const uses = plan.map(entry => ({use: entry.properties.nutzungsart, rings: polygonsOf(entry).flat()}));
-	for (const home of homes) {
-		home.area = areaFromPlan(uses.find(({rings}) => contains(rings, middleOf(home.rings)))?.use);
-	}
+	for (const home of homes) { home.area = areaFromPlan(uses.find(use => isIn(use)(home))?.use); }
 	return homes;
 }
 

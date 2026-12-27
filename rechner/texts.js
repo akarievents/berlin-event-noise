@@ -40,8 +40,8 @@ const de = {
 	mapLabel: name => `Karte: ${name}`,
 	level: l => (l < 70 ? 'Hintergrundmusik, man kann sich normal unterhalten' : l < 80 ? 'Musik zum Essen' : l < 90 ? 'kleine Party, man redet laut' : l < 97 ? 'Tanzfläche' : 'Club oder Konzert'),
 
-	empty: ['Hier wohnt niemand.', 'Im Umkreis von 500 m steht laut Karte kein Wohnhaus. Weiter entfernt entscheidet das Wetter, wie viel ankommt.'],
-	inside: ['Hier steht ein Wohnhaus.', 'Zieh die Bühne auf eine freie Fläche.'],
+	empty: ['Hier stehen keine Wohnhäuser.', 'Das nächste ist mehr als 500 m entfernt. So weit weg entscheidet das Wetter, wie viel ankommt.'],
+	inside: ['Hier steht ein Haus.', 'Zieh die Bühne auf eine freie Fläche.'],
 	headline: [
 		() => 'Das gilt als nicht störend.',
 		() => 'Das gilt als wenig störend.',
@@ -54,7 +54,7 @@ const de = {
 		() => 'Du brauchst eine Genehmigung vom Umwelt- und Naturschutzamt des Bezirks. Das Amt kann sie an höchstens 18 Tagen im Jahr je Ort erteilen.',
 		({excess}) => `Das geht auch mit Genehmigung nicht. Dreh die Anlage ${Math.ceil(excess)}\u00a0dB leiser oder such einen anderen Platz.`
 	],
-	nearest: ({distance, level, address}) => `Das nächste Wohnhaus steht ${de.metres(distance)} entfernt${address ? ` (${address})` : ''}. Dort kommen rund ${de.decibels(level)} an.`,
+	nearest: ({distance, level, address}) => `Das nächste bewohnte Haus steht ${de.metres(distance)} entfernt${address ? ` (${address})` : ''}. Dort kommen rund ${de.decibels(level)} an.`,
 	asPlanned: 'wie geplant',
 	change: ({end}, by) => (end ? `Schluss um ${end} Uhr` : `${by}\u00a0dB leiser`),
 	copied: 'Kopiert.',
@@ -93,8 +93,8 @@ const en = {
 	mapLabel: name => `Map: ${name}`,
 	level: l => (l < 70 ? 'background music, you can talk normally' : l < 80 ? 'dinner music' : l < 90 ? 'small party, people talk loudly' : l < 97 ? 'dance floor' : 'club or concert'),
 
-	empty: ['Nobody lives here.', 'The map shows no home within 500 m. Farther away, the weather decides how much arrives.'],
-	inside: ['There is a home right here.', 'Drag the stage to an open space.'],
+	empty: ['There are no homes here.', 'The nearest one is more than 500 m away. At that distance, the weather decides how much arrives.'],
+	inside: ['There is a building right here.', 'Drag the stage to an open space.'],
 	headline: [
 		() => 'This counts as not disturbing.',
 		() => 'This counts as slightly disturbing.',

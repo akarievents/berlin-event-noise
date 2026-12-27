@@ -29,7 +29,7 @@ Alles kommt beim Öffnen direkt aus dem Geodatendienst des Landes Berlin. Es gib
 2. **Pegel am Haus.** Der Schall breitet sich frei aus, doppelter Abstand bringt 6 dB weniger.
 3. **Bewertung.** Am Tag wird über 16 Stunden gemittelt, mit Zuschlag für Musik und für empfindliche Zeiten. Nach 22 Uhr zählt die lauteste volle Stunde. Die Richtwerte stehen in den §§ 6 bis 11 der [Veranstaltungslärm-Verordnung](https://gesetze.berlin.de/perma?a=FVeranstGerImSchV_BE), gerechnet wird mit [`distance.js`](../distance.js).
 4. **Gebiet.** Wohnbauflächen gelten als allgemeines Wohngebiet, gemischte Bauflächen als Mischgebiet, gewerbliche als Gewerbegebiet. Alles andere wird zur Sicherheit wie ein Wohngebiet behandelt. Krankenhäuser und Pflegeheime haben eigene Richtwerte.
-5. **Menschen.** Berlin veröffentlicht die Einwohnerzahl je Block. Sie wird auf die Wohnhäuser des Blocks verteilt, nach Grundfläche mal Geschosszahl.
+5. **Menschen.** Berlin veröffentlicht die Einwohnerzahl je Block. Sie wird auf die Wohnhäuser des Blocks verteilt, nach Grundfläche mal Geschosszahl. Zeigt das Kataster in einem Block kein Wohnhaus, obwohl dort mindestens 10 Menschen gemeldet sind, zählen seine übrigen Gebäude. Das betrifft zum Beispiel den ehemaligen Flughafen Tempelhof mit 828 gemeldeten Menschen.
 
 ## Grenzen
 
